@@ -1,0 +1,6 @@
+// Copy this file to routing-config.local.js (gitignored) to enable Google Routes API.
+// Restrict the key by HTTP referrer in Google Cloud Console to your Cloudflare domain.
+window.ROUTING_CONFIG = {
+  ...window.ROUTING_CONFIG,
+  googleApiKey: "YOUR_GOOGLE_MAPS_API_KEY",
+};

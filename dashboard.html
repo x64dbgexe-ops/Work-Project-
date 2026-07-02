@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <title>Dashboard — Monster Reservations Group VBA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="dashboard-body">
+  <header class="top-bar dashboard-header">
+    <div class="logo">
+      <img
+        src="Monster Reservations Logo.png"
+        alt="Monster Reservations Group"
+        class="logo-image"
+      />
+      <span class="logo-text">Monster Reservations Group VBA</span>
+    </div>
+    <div class="header-search-wrap">
+      <div class="header-search" id="header-search">
+        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input
+          type="search"
+          id="global-search"
+          class="header-search-input"
+          placeholder="Search destinations, places, events…"
+          autocomplete="off"
+          aria-label="Search destinations, places, and events"
+          aria-controls="search-results"
+          aria-expanded="false"
+        />
+        <div class="header-search-results hidden" id="search-results" role="listbox" aria-label="Search results"></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="header-user" id="header-user" title=""></span>
+      <button type="button" class="btn btn-header-secondary btn-sm" id="wgs-destinations-btn">WGS+ Destinations</button>
+      <button type="button" class="btn btn-blue btn-sm" id="logout-btn">Log Out</button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <section class="map-panel" aria-label="Map">
+      <div class="map-pivot-order" id="map-pivot-order">
+        <button
+          type="button"
+          class="map-toolbar-btn map-pivot-order-btn"
+          id="pivot-order-btn"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          aria-controls="pivot-order-menu"
+        >
+          Pivot Order
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="map-pivot-order-menu hidden" id="pivot-order-menu" role="listbox" aria-label="Destinations by campaign"></div>
+      </div>
+      <div class="map-controls map-controls--top-right">
+        <div class="map-tools" id="map-tools">
+          <button
+            type="button"
+            class="map-toolbar-btn map-tools-btn"
+            id="map-tools-btn"
+            aria-expanded="false"
+            aria-haspopup="menu"
+            aria-controls="map-tools-menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>
+            </svg>
+            Tools
+            <svg class="map-tools-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="map-tools-menu hidden" id="map-tools-menu" role="menu" aria-label="Map tools">
+            <button type="button" class="map-tools-item" id="guest-location-btn" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s-6.5-4.2-6.5-10a6.5 6.5 0 1 1 13 0c0 5.8-6.5 10-6.5 10Z"/>
+                <circle cx="12" cy="11" r="2.5"/>
+              </svg>
+              Guest Location
+            </button>
+            <button type="button" class="map-tools-item" id="guest-notes-btn" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              Guest Notes
+              <span class="map-tools-item-indicator hidden" id="guest-notes-indicator" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="map-tools-item" id="objections-btn" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                <path d="M12 8v4"/>
+                <path d="M12 16h.01"/>
+              </svg>
+              Objections
+            </button>
+          </div>
+          <div class="map-guest-location" id="map-guest-location">
+            <div class="map-guest-location-panel hidden" id="guest-location-panel" role="dialog" aria-label="Enter guest location">
+              <div class="map-guest-location-panel-header">
+                <h3>Guest Location</h3>
+                <p>Enter a 5-digit ZIP code to compare flying and driving times.</p>
+              </div>
+              <form class="map-guest-location-form" id="guest-location-form">
+                <label class="map-guest-field map-guest-field--autocomplete">
+                  <span>ZIP Code</span>
+                  <div class="guest-autocomplete">
+                    <input
+                      id="guest-location-search"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="5"
+                      placeholder="e.g. 44101"
+                      autocomplete="postal-code"
+                      spellcheck="false"
+                      role="combobox"
+                      aria-expanded="false"
+                      aria-controls="guest-autocomplete-results"
+                      aria-autocomplete="list"
+                    />
+                    <div class="guest-autocomplete-results hidden" id="guest-autocomplete-results" role="listbox"></div>
+                  </div>
+                </label>
+                <p class="map-guest-location-status hidden" id="guest-location-status" aria-live="polite"></p>
+                <p class="map-guest-location-error hidden" id="guest-location-error"></p>
+                <div class="map-guest-location-actions">
+                  <button type="button" class="map-guest-clear-btn" id="guest-location-clear">Clear</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="map-guest-notes" id="map-guest-notes">
+            <div class="map-guest-notes-panel hidden" id="guest-notes-panel" role="dialog" aria-label="Guest notes">
+              <div class="map-guest-notes-panel-header">
+                <h3>Guest Notes</h3>
+                <p>Capture what you learn about this guest — kids, birthdays, budget, preferences, and anything worth remembering.</p>
+              </div>
+              <textarea
+                id="guest-notes-input"
+                class="map-guest-notes-input"
+                rows="7"
+              ></textarea>
+              <div class="map-guest-notes-footer">
+                <span class="map-guest-notes-saved hidden" id="guest-notes-saved">Saved</span>
+                <button type="button" class="map-guest-clear-btn" id="guest-notes-clear">Clear notes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a
+          class="map-toolbar-btn map-cheap-flights-btn"
+          id="cheap-flights-btn"
+          href="https://skiplagged.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Search cheap flights on Skiplagged"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 20 4c-.5 0-1 .5-1.5 1.5L15 9 6.8 7.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/>
+          </svg>
+          Cheap Flights
+        </a>
+      </div>
+      <div id="map"></div>
+    </section>
+
+    <aside class="menu-panel" aria-label="Location menu">
+      <div class="menu-empty" id="menu-empty">
+        <div class="menu-empty-visual">
+          <div class="menu-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6.5-4.2-6.5-10a6.5 6.5 0 1 1 13 0c0 5.8-6.5 10-6.5 10Z"/>
+              <circle cx="12" cy="11" r="2.5"/>
+            </svg>
+          </div>
+          <div class="menu-empty-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/>
+              <path d="m12 19-7-7 7-7"/>
+            </svg>
+            <span>Map</span>
+          </div>
+        </div>
+        <p class="menu-empty-eyebrow">Getting started</p>
+        <h2>Pick a destination</h2>
+        <p>Click any resort pin on the map to open rooms, events, and local recommendations for that location.</p>
+      </div>
+
+      <div class="menu-content hidden" id="menu-content">
+        <div class="menu-view" id="menu-categories-view">
+          <div class="menu-location-header" id="menu-location-header">
+            <div class="menu-location-banner" id="menu-location-banner" aria-hidden="true"></div>
+            <div class="menu-location-header-content">
+              <div class="menu-location-top">
+                <div class="menu-location-labels">
+                  <span class="menu-eyebrow">Destination</span>
+                  <span class="menu-campaign-badge" id="menu-location-campaign"></span>
+                </div>
+                <div class="location-switcher" aria-label="Switch location">
+                  <button type="button" class="location-switch-btn" id="location-prev" aria-label="Previous location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="location-switch-btn" id="location-next" aria-label="Next location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <h2 id="menu-location-name"></h2>
+            </div>
+          </div>
+          <div class="menu-location-briefs" id="menu-location-briefs">
+            <section class="menu-brief-card menu-brief-card--collapsed" data-brief="value-build">
+              <button type="button" class="menu-brief-header" aria-expanded="false">
+                <h3 class="menu-brief-title">Value Build Script</h3>
+                <svg class="menu-brief-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </button>
+              <div class="menu-brief-body">
+                <p class="menu-brief-text" id="menu-value-build-script"></p>
+              </div>
+            </section>
+          </div>
+          <nav class="menu-categories" id="menu-categories" aria-label="Location categories"></nav>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <div class="category-fullscreen hidden" id="category-fullscreen" aria-hidden="true">
+    <header class="category-fullscreen-header">
+      <button type="button" class="category-back" id="category-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        Categories
+      </button>
+      <div class="category-fullscreen-title">
+        <span class="category-fullscreen-icon" id="fullscreen-category-icon" aria-hidden="true"></span>
+        <div class="category-fullscreen-text">
+          <h2 id="fullscreen-category"></h2>
+          <p class="category-fullscreen-location" id="fullscreen-location"></p>
+        </div>
+      </div>
+    </header>
+
+    <div class="category-fullscreen-body">
+      <div class="category-cover hidden" id="category-cover" aria-hidden="true"></div>
+      <div class="category-fullscreen-content">
+        <p class="category-count" id="category-count"></p>
+        <div class="events-calendar hidden" id="events-calendar"></div>
+        <div class="item-grid" id="item-grid"></div>
+        <p class="item-grid-empty hidden" id="item-grid-empty">No listings available yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="objections-overlay hidden" id="objections-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Objections coach">
+    <div class="objections-grid-screen" id="objections-grid-screen">
+      <header class="objections-overlay-header">
+        <button type="button" class="objections-overlay-close" id="objections-overlay-close" aria-label="Close objections">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </header>
+      <div class="objections-grid" id="objections-grid" role="listbox" aria-label="Objection categories"></div>
+    </div>
+
+    <div class="objections-rebuttal-screen hidden" id="objections-rebuttal-screen" aria-labelledby="objections-viewer-title">
+      <header class="objections-rebuttal-header">
+        <button type="button" class="objections-back-btn" id="objections-back-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          Categories
+        </button>
+        <button type="button" class="objections-overlay-close" id="objections-rebuttal-close" aria-label="Close objections">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="objections-viewer-top">
+        <p class="objections-viewer-category" id="objections-viewer-category"></p>
+        <h2 class="objections-viewer-title" id="objections-viewer-title"></h2>
+      </div>
+
+      <div class="objections-viewer-stage" id="objections-viewer-stage">
+        <button type="button" class="objections-viewer-nav objections-viewer-nav--prev" id="objections-prev" aria-label="Previous rebuttal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="objections-viewer-card" id="objections-viewer-card">
+          <span class="objections-viewer-counter" id="objections-viewer-counter"></span>
+          <p class="objections-viewer-text" id="objections-viewer-text"></p>
+        </div>
+
+        <button type="button" class="objections-viewer-nav objections-viewer-nav--next" id="objections-next" aria-label="Next rebuttal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="verified-images.js"></script>
+  <script src="image-resolver.js"></script>
+  <script src="location-data.js"></script>
+  <script src="location-briefs.js"></script>
+  <script src="location-events.js"></script>
+  <script src="events-calendar.js"></script>
+  <script src="us-states.js"></script>
+  <script src="location-airports.js"></script>
+  <script src="routing-config.js"></script>
+  <script src="guest-location.js"></script>
+  <script src="objections-data.js"></script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

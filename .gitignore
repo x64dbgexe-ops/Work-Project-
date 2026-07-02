@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Local config (optional API keys — never commit real keys)
+routing-config.local.js
+
+# Environment
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*

@@ -1,0 +1,12 @@
+{
+  "name": "mrg-vba-dashboard",
+  "private": true,
+  "description": "Monster Reservations Group VBA destination dashboard",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node check-deploy.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
